@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Account Deletion Request</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 32px 24px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 28px;
+            border-left: 3px solid #007aff;
+            padding-left: 14px;
+        }
+
+        .warning {
+            background-color: #fff3e6;
+            color: #e65c00;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border: 1px solid rgba(230, 92, 0, 0.1);
+        }
+
+        .warning-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .warning-text {
+            flex: 1;
+        }
+
+        .warning-text strong {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f9f9fb;
+            border: 1.5px solid #e0e0e6;
+            border-radius: 16px;
+            padding: 4px 18px;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #007aff;
+            background: white;
+        }
+
+        .input-wrapper span {
+            color: #888;
+            font-size: 16px;
+            margin-right: 8px;
+        }
+
+        input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 16px 0;
+            font-size: 16px;
+            outline: none;
+            color: #1a1a1a;
+        }
+
+        input::placeholder {
+            color: #aaa;
+            font-weight: 300;
+        }
+
+        .delete-btn {
+            width: 100%;
+            background: #ff3b30;
+            color: white;
+            border: none;
+            padding: 18px 20px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 12px rgba(255, 59, 48, 0.25);
+            margin-bottom: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #e0352b;
+            transform: scale(0.99);
+        }
+
+        .delete-btn:active {
+            background: #c02e25;
+            box-shadow: 0 2px 6px rgba(255, 59, 48, 0.3);
+        }
+
+        .delete-btn:disabled {
+            background: #b0b0b0;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            min-height: 48px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .status-message.show {
+            opacity: 1;
+        }
+
+        .status-message.success {
+            background: #e3f7e7;
+            color: #1e7b3c;
+            border: 1px solid rgba(30, 123, 60, 0.15);
+        }
+
+        .status-message.error {
+            background: #ffece5;
+            color: #bc1c1c;
+            border: 1px solid rgba(188, 28, 28, 0.15);
+        }
+
+        .status-message.loading {
+            background: #e8edf5;
+            color: #2c3e50;
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 13px;
+            color: #8e8e93;
+            border-top: 1px solid #f0f0f3;
+            padding-top: 20px;
+        }
+
+        .footer-note a {
+            color: #007aff;
+            text-decoration: none;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🗑️ Delete Account</h1>
+        <div class="description">
+            In accordance with Google Play Developer policies, you have the right to request deletion of your account and associated data at any time.
+        </div>
+
+        <div class="warning">
+            <span class="warning-icon">⚠️</span>
+            <div class="warning-text">
+                <strong>Irreversible Action</strong>
+                Once your account is deleted, all your data (including personal information, usage history, and preferences) will be permanently erased and cannot be recovered.
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>📧 Account Email</label>
+            <div class="input-wrapper">
+                <span>✉️</span>
+                <input type="email" id="emailInput" placeholder="Enter your registered email address" value="" autocomplete="email" required>
+            </div>
+            <div style="font-size: 12px; color: #888; margin-top: 6px; padding-left: 6px;">
+                Please enter accurately. A verification confirmation will be sent to this email.
+            </div>
+        </div>
+
+        <button class="delete-btn" id="deleteBtn">
+            <span id="btnText">Request Account Deletion</span>
+        </button>
+
+        <div id="statusBox" class="status-message"></div>
+
+        <div class="footer-note">
+            Questions? Contact <a href="mailto:support@xincore-tech.com">support@xincore-tech.com</a><br>
+            <span style="display: block; margin-top: 6px;">v1.0 · Data Deletion Request</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const API_URL = 'https://app.xincore-tech.com/vband/auth/mailLogout';
+            const emailInput = document.getElementById('emailInput');
+            const deleteBtn = document.getElementById('deleteBtn');
+            const btnText = document.getElementById('btnText');
+            const statusBox = document.getElementById('statusBox');
+
+            // Helper: Display status message
+            function showStatus(message, type = 'info') {
+                statusBox.className = 'status-message show';
+                
+                // Clear content
+                statusBox.innerHTML = '';
+                
+                // Add class based on type
+                if (type === 'success') {
+                    statusBox.classList.add('success');
+                    statusBox.innerHTML = '✅ ' + message;
+                } else if (type === 'error') {
+                    statusBox.classList.add('error');
+                    statusBox.innerHTML = '❌ ' + message;
+                } else if (type === 'loading') {
+                    statusBox.classList.add('loading');
+                    const spinnerSpan = document.createElement('span');
+                    spinnerSpan.className = 'spinner';
+                    statusBox.appendChild(spinnerSpan);
+                    statusBox.appendChild(document.createTextNode(' ' + message));
+                } else {
+                    statusBox.textContent = message;
+                }
+            }
+
+            // Clear status (optional)
+            function hideStatus() {
+                statusBox.classList.remove('show', 'success', 'error', 'loading');
+                statusBox.innerHTML = '';
+            }
+
+            // Basic email validation
+            function isValidEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email.toLowerCase());
+            }
+
+            // Handle deletion request
+            async function handleDelete() {
+                const email = emailInput.value.trim();
+
+                // 1. Client-side validation
+                if (!email) {
+                    showStatus('Please enter your email address', 'error');
+                    emailInput.focus();
+                    return;
+                }
+
+                if (!isValidEmail(email)) {
+                    showStatus('Please enter a valid email format (e.g., name@domain.com)', 'error');
+                    emailInput.focus();
+                    return;
+                }
+
+                // 2. Confirmation dialog (recommended by Google Play policy)
+                const userConfirmed = confirm(
+                    `⚠️ Final Confirmation\n\n` +
+                    `You are about to request permanent deletion for account: ${email}.\n\n` +
+                    `This action cannot be undone.\n\n` +
+                    `Proceed with deletion?`
+                );
+
+                if (!userConfirmed) {
+                    showStatus('Action cancelled', 'info');
+                    setTimeout(() => hideStatus(), 2000);
+                    return;
+                }
+
+                // 3. Prepare request
+                const requestBody = { mail: email };
+
+                // UI loading state
+                deleteBtn.disabled = true;
+                btnText.innerHTML = '<span class="spinner"></span>Processing...';
+                showStatus('Submitting deletion request, please wait...', 'loading');
+
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            // Add additional auth headers if needed, e.g., 'Authorization': 'Bearer xxx'
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    // Parse response
+                    let responseData;
+                    const contentType = response.headers.get('content-type');
+                    
+                    if (contentType && contentType.includes('application/json')) {
+                        responseData = await response.json();
+                    } else {
+                        const text = await response.text();
+                        responseData = { message: text || 'Request received' };
+                    }
+
+                    if (response.ok) {
+                        // Success (2xx)
+                        const successMsg = responseData.message || 'Account deletion request has been successfully submitted. Your data will be removed within the specified timeframe.';
+                        showStatus(successMsg, 'success');
+                        emailInput.value = ''; // Clear input field
+                        
+                        // Show additional guidance
+                        setTimeout(() => {
+                            const additionalInfo = document.createElement('div');
+                            additionalInfo.style.marginTop = '12px';
+                            additionalInfo.style.fontSize = '13px';
+                            additionalInfo.style.color = '#1e7b3c';
+                            additionalInfo.textContent = 'You may close this page now. Thank you for using our service.';
+                            statusBox.appendChild(additionalInfo);
+                        }, 100);
+                    } else {
+                        // Request failed (4xx, 5xx)
+                        let errorMsg = `Deletion failed (${response.status})`;
+                        
+                        if (responseData && responseData.message) {
+                            errorMsg = responseData.message;
+                        } else if (responseData && responseData.error) {
+                            errorMsg = responseData.error;
+                        } else if (typeof responseData === 'string') {
+                            errorMsg = responseData;
+                        }
+
+                        // User-friendly messages based on status code
+                        if (response.status === 404) {
+                            errorMsg = 'No account found with this email address. Please verify the email or contact support.';
+                        } else if (response.status === 400) {
+                            errorMsg = 'Invalid request: ' + (errorMsg || 'Please check email format.');
+                        } else if (response.status >= 500) {
+                            errorMsg = 'Server is temporarily unable to process the request. Please try again later.';
+                        }
+
+                        showStatus(errorMsg, 'error');
+                    }
+                } catch (error) {
+                    // Network error or CORS exception
+                    console.error('Request failed:', error);
+                    
+                    let networkErrorMsg = 'Network connection failed. Please check your internet connection and try again.';
+                    if (error.message.includes('Failed to fetch')) {
+                        networkErrorMsg = 'Unable to connect to the server. Please check your network or try again later.';
+                    } else if (error.message.includes('CORS')) {
+                        networkErrorMsg = 'Request blocked by browser security policy (CORS). Please contact the developer.';
+                    }
+                    
+                    showStatus(networkErrorMsg, 'error');
+                } finally {
+                    // Restore button state
+                    deleteBtn.disabled = false;
+                    btnText.textContent = 'Request Account Deletion';
+                }
+            }
+
+            // Bind click event
+            deleteBtn.addEventListener('click', handleDelete);
+
+            // Allow Enter key to trigger deletion
+            emailInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    deleteBtn.click();
+                }
+            });
+
+            // Auto-hide status when user starts typing again
+            emailInput.addEventListener('input', () => {
+                if (statusBox.classList.contains('error') || statusBox.classList.contains('success')) {
+                    hideStatus();
+                }
+            });
+
+            // Pre-filled demo email (commented out for production)
+            // emailInput.value = 'denghang62@163.com'; 
+        })();
+    </script>
+</body>
+</html>
